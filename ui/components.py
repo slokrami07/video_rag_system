@@ -1,0 +1,174 @@
+"""
+Reusable UI Components for the AI Video Assistant Dashboard.
+"""
+import streamlit as st
+import re
+
+def render_header():
+    st.markdown("""
+    <div class="app-header">
+        <div class="brand-logo-wrap">
+            <div class="brand-icon">⚡</div>
+            <div>
+                <h1 class="brand-title">AURA // Intelligence</h1>
+                <p class="brand-subtitle">Multimodal Video RAG & Meeting Executive Dashboard</p>
+            </div>
+        </div>
+        <div class="header-badges">
+            <div class="status-pill">
+                <div class="status-dot"></div>
+                <span>MISTRAL + CHROMA LIVE</span>
+            </div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+def render_hud(current_step: int = 4):
+    """
+    Renders 4-stage pipeline visual HUD:
+    1: Audio Acquisition
+    2: Whisper Transcription
+    3: Mistral Analysis
+    4: Vector DB / RAG Ready
+    """
+    steps = [
+        ("1. Acquisition", "YouTube / WAV Extracted"),
+        ("2. Transcription", "Whisper STT Complete"),
+        ("3. AI Intelligence", "Mistral Synthesis"),
+        ("4. Neural Index", "Chroma RAG Ready"),
+    ]
+
+    hud_html = '<div class="progress-hud">'
+    for i, (name, desc) in enumerate(steps, start=1):
+        if i < current_step:
+            cls = "hud-step completed"
+            icon = "✓"
+        elif i == current_step:
+            cls = "hud-step active"
+            icon = "●"
+        else:
+            cls = "hud-step"
+            icon = "○"
+        hud_html += f'<div class="{cls}"><div>{icon} {name}</div><small style="opacity:0.7;">{desc}</small></div>'
+    hud_html += '</div>'
+    st.markdown(hud_html, unsafe_allow_html=True)
+
+def render_title_banner(title: str):
+    st.markdown(f"""
+    <div class="video-title-card">
+        <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #818CF8; font-weight: 700; margin-bottom: 0.25rem;">
+            Processed Media
+        </div>
+        <h2 class="video-title-text">{title}</h2>
+    </div>
+    """, unsafe_allow_html=True)
+
+def render_action_items(action_items_text: str):
+    """Formats markdown action items into cards or formatted text."""
+    lines = [l.strip() for l in action_items_text.split("\n") if l.strip()]
+    if not lines or "No action items found" in action_items_text:
+        st.info("No actionable items were identified in this session.")
+        return
+
+    for line in lines:
+        cleaned = re.sub(r"^[-*0-9.]+\s*", "", line)
+        if cleaned:
+            st.markdown(f"""
+            <div class="action-item-card">
+                <div style="font-weight: 600; color: #F1F5F9; font-size: 0.95rem;">
+                    {cleaned}
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+def render_decisions_and_questions(decisions_text: str, questions_text: str):
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown('<div class="card-title">🔑 Key Decisions</div>', unsafe_allow_html=True)
+        dec_lines = [l.strip() for l in decisions_text.split("\n") if l.strip()]
+        if not dec_lines or "No key decisions found" in decisions_text:
+            st.caption("No explicit decisions identified.")
+        else:
+            for line in dec_lines:
+                cleaned = re.sub(r"^[-*0-9.]+\s*", "", line)
+                if cleaned:
+                    st.markdown(f"""
+                    <div class="decision-card">
+                        <div style="color: #A7F3D0; font-weight: 500; font-size: 0.92rem;">
+                            {cleaned}
+                        </div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+    with col2:
+        st.markdown('<div class="card-title">❓ Open Questions & Follow-ups</div>', unsafe_allow_html=True)
+        q_lines = [l.strip() for l in questions_text.split("\n") if l.strip()]
+        if not q_lines or "No open questions found" in questions_text:
+            st.caption("No unresolved questions detected.")
+        else:
+            for line in q_lines:
+                cleaned = re.sub(r"^[-*0-9.]+\s*", "", line)
+                if cleaned:
+                    st.markdown(f"""
+                    <div class="question-card">
+                        <div style="color: #FDE68A; font-weight: 500; font-size: 0.92rem;">
+                            {cleaned}
+                        </div>
+                    </div>
+                    """, unsafe_allow_html=True)
+
+def render_export_bar(result: dict):
+    title = result.get("title", "Meeting_Summary")
+    summary = result.get("summary", "")
+    actions = result.get("action_items", "")
+    decisions = result.get("key_decisions", "")
+    questions = result.get("open_questions", "")
+    transcript = result.get("transcript", "")
+
+    markdown_export = f"""# {title}
+*Executive Summary generated by AURA Intelligence*
+
+---
+
+## 📋 Executive Summary
+{summary}
+
+---
+
+## ✅ Action Items
+{actions}
+
+---
+
+## 🔑 Key Decisions
+{decisions}
+
+---
+
+## ❓ Open Questions
+{questions}
+
+---
+
+## 📜 Full Transcript
+{transcript}
+"""
+
+    col1, col2, _ = st.columns([1, 1, 2])
+    with col1:
+        st.download_button(
+            label="📥 Export Report (.MD)",
+            data=markdown_export,
+            file_name=f"{title[:30].replace(' ', '_')}_report.md",
+            mime="text/markdown",
+            use_container_width=True
+        )
+    with col2:
+        st.download_button(
+            label="📄 Export Transcript (.TXT)",
+            data=transcript,
+            file_name=f"{title[:30].replace(' ', '_')}_transcript.txt",
+            mime="text/plain",
+            use_container_width=True
+        )

@@ -1,0 +1,74 @@
+# ── Environment & Secrets ──────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Python Virtual Environments ───────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ── Python Bytecode & Cache ───────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ── Project Data & Media Downloads ────────────────────────────
+# Ignore large downloaded videos and audio chunks
+downloads/
+*.wav
+*.mp3
+*.mp4
+*.mkv
+*.m4a
+*.webm
+*.part
+*.ytdl
+
+# ── Vector Database Persistence ───────────────────────────────
+vector_db/
+chroma.sqlite3
+*.chroma
+
+# ── ML Models & HuggingFace Caches ────────────────────────────
+.cache/
+models/
+whisper_models/
+*.pt
+*.bin
+*.onnx
+*.safetensors
+
+# ── Streamlit & Logs ──────────────────────────────────────────
+.streamlit/secrets.toml
+*.log
+
+# ── IDEs & Operating System ───────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
